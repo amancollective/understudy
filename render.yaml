@@ -1,0 +1,42 @@
+# Lets "Deploy to Render" set up Understudy in a few clicks.
+# Clients, conversations and leads live on a disk, which needs one of Render's
+# paid plans: on the free plan everything would be lost on restart.
+services:
+  - type: web
+    name: understudy
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    disk:
+      name: understudy-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: UNDERSTUDY_PASSWORD
+        generateValue: true
+      - key: UNDERSTUDY_SECRET
+        generateValue: true
+      - key: UNDERSTUDY_DATA_DIR
+        value: /var/data
+      - key: UNDERSTUDY_TRUST_PROXY
+        value: "1"
+      - key: UNDERSTUDY_PUBLIC_URL
+        sync: false
+      - key: UNDERSTUDY_KEEP_DAYS
+        value: "90"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false

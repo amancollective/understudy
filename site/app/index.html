@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Assistants</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="card login-card" novalidate>
+      <div class="brand-mark" id="login-brand"></div>
+      <h1 id="login-title">Sign in</h1>
+      <p class="quiet" id="login-lead">Sign in to manage your assistants.</p>
+      <label>Password <input type="password" id="login-password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="dash" class="dash" hidden>
+    <header class="top">
+      <div class="brand-mark" id="brand"></div>
+      <span class="top-who mute" id="who"></span>
+      <button class="btn small" id="logout" type="button" hidden>Sign out</button>
+    </header>
+    <div class="layout">
+      <aside class="side" id="side" aria-label="Clients">
+        <button class="side-link" id="nav-home" type="button">Overview</button>
+        <div class="side-head"><h2>Clients</h2><button class="btn small" id="add-client" type="button">Add client</button></div>
+        <ul id="client-list" class="list"></ul>
+        <div class="side-foot"><button class="side-link" id="nav-brand" type="button">Your branding</button></div>
+      </aside>
+
+      <main class="main" id="main">
+        <!-- Overview -->
+        <section id="v-home" hidden>
+          <h1>Overview</h1>
+          <div class="tiles">
+            <div class="tile"><span class="n mono" id="t-live">0</span><span>assistants live</span></div>
+            <div class="tile"><span class="n mono" id="t-chats">0</span><span>conversations in the last 4 weeks</span></div>
+            <div class="tile"><span class="n mono" id="t-leads">0</span><span>leads sent to clients in the last 4 weeks</span></div>
+          </div>
+          <div class="card">
+            <h2>Setup</h2>
+            <ul class="checks" id="setup"></ul>
+          </div>
+        </section>
+
+        <!-- Branding -->
+        <form id="v-brand" class="card" hidden novalidate>
+          <h1>Your branding</h1>
+          <p class="quiet">Your clients see this when they sign in, and in lead emails. Visitors see each client's own name, with this colour unless you pick another for that client.</p>
+          <label>Agency name <input name="name" maxlength="80" required></label>
+          <label>Colour <span class="hint">used for buttons and the chat window</span><input name="colour" type="color"></label>
+          <label>Logo <span class="hint">PNG, JPEG, WebP or SVG, under 200 KB. Wide logos look best.</span><input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          <div class="logo-preview"><img id="logo-preview" alt="" hidden><button class="btn small" id="logo-remove" type="button" hidden>Remove logo</button></div>
+          <p id="brand-error" class="error" role="alert" hidden></p>
+          <div class="actions"><button class="btn primary" type="submit">Save branding</button></div>
+        </form>
+
+        <!-- New or edit client -->
+        <form id="v-client-form" class="card" hidden novalidate>
+          <h1 id="cf-title">Add a client</h1>
+          <div class="grid2">
+            <label>Client name <input name="name" maxlength="120" required placeholder="Kemp Plumbing"></label>
+            <label>Website <input name="website" maxlength="300" placeholder="https://kempplumbing.co.uk"></label>
+          </div>
+          <h2>Their assistant</h2>
+          <div class="grid2">
+            <label>Assistant's name <input name="a_name" maxlength="60" placeholder="Kemp Assistant"></label>
+            <label>Colour <span class="hint">leave as is to use your brand colour</span><span class="colour-row"><input name="a_colour" type="color"><label class="check"><input type="checkbox" name="a_own_colour"> Use its own colour</label></span></label>
+          </div>
+          <label>First message <input name="a_greeting" maxlength="300" placeholder="Hi! Ask me about callouts, prices or booking a visit."></label>
+          <label>Notes for the assistant <span class="hint">facts that aren't on the website, and how to talk. For example: "We don't do commercial work. Always offer a free quote."</span><textarea name="a_notes" rows="4" maxlength="4000"></textarea></label>
+          <label class="check"><input type="checkbox" name="a_leads" checked> Take visitors' details (name, phone or email, what they need) and pass them on</label>
+          <label>Send leads to <span class="hint">the client's email</span><input name="a_lead_email" type="email" maxlength="254" placeholder="office@kempplumbing.co.uk"></label>
+          <details>
+            <summary>More settings</summary>
+            <label>Other sites it may appear on <span class="hint">one per line, like a booking site on another domain</span><textarea name="extra_sites" rows="2"></textarea></label>
+            <label>Most messages a day <span class="hint">a cap on what this client's assistant can cost you</span><input name="daily_limit" type="number" min="10" max="100000" value="300"></label>
+            <label class="check"><input type="checkbox" name="paused"> Paused: the chat window says it isn't answering</label>
+          </details>
+          <p id="cf-error" class="error" role="alert" hidden></p>
+          <div class="actions">
+            <button class="btn primary" type="submit">Save</button>
+            <button class="btn" type="button" id="cf-cancel">Cancel</button>
+            <button class="btn danger" type="button" id="cf-delete" hidden>Delete client</button>
+          </div>
+        </form>
+
+        <!-- One client -->
+        <section id="v-client" hidden>
+          <div class="client-head">
+            <div><h1 id="c-name"></h1><p class="mute" id="c-meta"></p></div>
+            <div class="row-actions"><a class="btn small" id="c-preview" target="_blank" rel="noopener">Try the chat</a><button class="btn small" id="c-edit" type="button">Edit</button></div>
+          </div>
+          <nav class="tabs" id="tabs" aria-label="Client"></nav>
+
+          <div id="p-knowledge" class="panel" hidden>
+            <div class="card">
+              <h2>Their website</h2>
+              <p class="quiet" id="k-site-note"></p>
+              <div class="row"><label class="inline">Pages to read <select id="k-pages"><option>10</option><option selected>30</option><option>60</option><option>100</option></select></label><button class="btn primary" id="k-read" type="button">Read the website</button></div>
+              <p id="k-status" role="status"></p>
+            </div>
+            <div class="card">
+              <h2>Add text</h2>
+              <p class="quiet">Paste a price list, opening hours or anything else the assistant should know. You can also pick a text file (.txt or .md). For a PDF, copy its text and paste it here.</p>
+              <label>Title <input id="k-label" maxlength="200" placeholder="Price list 2027"></label>
+              <label>Text <textarea id="k-text" rows="6"></textarea></label>
+              <div class="row"><label class="inline">Or pick a file <input id="k-file" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"></label><button class="btn primary" id="k-add" type="button">Add</button></div>
+              <p id="k-error" class="error" role="alert" hidden></p>
+            </div>
+            <div class="card">
+              <h2>What it knows</h2>
+              <ul id="k-sources" class="rows"></ul>
+            </div>
+          </div>
+
+          <div id="p-install" class="panel" hidden>
+            <div class="card">
+              <h2>Put it on their website</h2>
+              <p class="quiet">Paste this line just before <code>&lt;/body&gt;</code> on every page, or in the site builder's "custom code" or "footer scripts" box. A chat button appears in the bottom corner.</p>
+              <pre class="code mono" id="snippet"></pre>
+              <button class="btn small" id="copy-snippet" type="button">Copy</button>
+              <p class="mute" id="install-note"></p>
+            </div>
+          </div>
+
+          <div id="p-conversations" class="panel" hidden>
+            <div class="card">
+              <h2>Conversations</h2>
+              <p class="mute" id="conv-note"></p>
+              <ul id="conv-list" class="rows"></ul>
+            </div>
+            <div class="card" id="conv-view" hidden>
+              <div class="row-head"><h2>Conversation</h2><button class="btn small danger" id="conv-delete" type="button">Delete</button></div>
+              <p class="mute" id="conv-meta"></p>
+              <ol id="conv-log" class="transcript"></ol>
+            </div>
+          </div>
+
+          <div id="p-leads" class="panel" hidden>
+            <div class="card">
+              <h2>Leads</h2>
+              <p class="mute" id="leads-note"></p>
+              <div class="table-wrap"><table class="table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Needs</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="leads"></tbody></table></div>
+            </div>
+          </div>
+
+          <div id="p-report" class="panel" hidden>
+            <div class="card">
+              <h2>The last 12 weeks</h2>
+              <div class="legend"><span class="key chats"></span> Conversations <span class="key leads"></span> Leads</div>
+              <div id="chart" class="chart" role="img"></div>
+              <div class="table-wrap"><table class="table"><thead><tr><th>Week starting</th><th>Conversations</th><th>Messages</th><th>Leads</th></tr></thead><tbody id="report"></tbody></table></div>
+            </div>
+          </div>
+
+          <div id="p-login" class="panel" hidden>
+            <div class="card">
+              <h2>Client login</h2>
+              <p class="quiet">Give the client their own login to see their conversations, leads and reports, under your brand. They can't change the assistant.</p>
+              <p id="login-state"></p>
+              <div class="row"><button class="btn primary" id="pw-make" type="button">Create a password</button><button class="btn danger" id="pw-remove" type="button" hidden>Turn off their login</button></div>
+              <div id="pw-out" class="pw-out" hidden>
+                <p>Send these to the client. The password is only shown now.</p>
+                <p>Sign-in page: <span class="mono" id="pw-link"></span></p>
+                <p>Password: <span class="mono" id="pw-value"></span></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <p id="toast" class="toast" role="status" hidden></p>
+  <script src="app.js"></script>
+</body>
+</html>
